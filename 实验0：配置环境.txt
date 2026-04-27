@@ -1,6 +1,4 @@
 本实验的主要目的是配置操作系统开发的基本环境。
-11
-
 
 1. 准备实验基础平台
 
@@ -67,14 +65,17 @@ rustup install nightly
 rustup default nightly
 
 （2）切换cargo软件包镜像为tuna
-vim ~/.cargo/config
+vim ~/.cargo/config.toml
 
 文件内容如下：
 [source.crates-io]
 replace-with = 'ustc'
 
 [source.ustc]
-registry = "git://mirrors.ustc.edu.cn/crates.io-index"
+registry = "sparse+https://mirrors.ustc.edu.cn/crates.io-index/"
+
+[registries.ustc]
+index = "sparse+https://mirrors.ustc.edu.cn/crates.io-index/"
 
 （3）接下来安装一些Rust相关的软件包
 
