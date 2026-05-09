@@ -3,3 +3,14 @@
 
 # Course notes/report drafts
 实验0：配置环境.txt
+
+# Rust：编译产物（不要提交、不要打进作业压缩包）
+/os/target/
+**/target/
+
+# 可选：编辑器/IDE
+.idea/
+.vscode/
+*.swp
+*~
+实验1：独立的可执行程序.txt
