@@ -1,44 +1,69 @@
 #![no_std]
 #![no_main]
+#[macro_use]
 
 mod console;
+mod lang_items;
+mod sbi;
 
-use core::arch::asm;
-use core::panic::PanicInfo;
+use core::arch::global_asm;
 
-const SYSCALL_WRITE: usize = 64;
-const SYSCALL_EXIT: usize = 93;
+global_asm!(include_str!("entry.asm"));
 
-fn syscall(id: usize, args: [usize; 3]) -> isize {
-    let mut ret: isize;
-    unsafe {
-        asm!(
-            "ecall",
-            in("x10") args[0],
-            in("x11") args[1],
-            in("x12") args[2],
-            in("x17") id,
-            lateout("x10") ret
-        );
+#[inline(always)]
+fn linker_sym_addr(sym: unsafe extern "C" fn()) -> usize {
+    sym as *const () as usize
+}
+
+fn clear_bss() {
+    extern "C" {
+        fn sbss();
+        fn ebss();
     }
-    ret
-}
-
-pub fn sys_write(fd: usize, buffer: &[u8]) -> isize {
-    syscall(SYSCALL_WRITE, [fd, buffer.as_ptr() as usize, buffer.len()])
-}
-
-pub fn sys_exit(xstate: i32) -> isize {
-    syscall(SYSCALL_EXIT, [xstate as usize, 0, 0])
+    (linker_sym_addr(sbss)..linker_sym_addr(ebss))
+        .for_each(|a| unsafe { (a as *mut u8).write_volatile(0) });
 }
 
 #[no_mangle]
-extern "C" fn _start() {
+pub fn rust_main() -> ! {
+    extern "C" {
+        fn stext();
+        fn etext();
+        fn srodata();
+        fn erodata();
+        fn sdata();
+        fn edata();
+        fn sbss();
+        fn ebss();
+        fn boot_stack();
+        fn boot_stack_top();
+    }
+    clear_bss();
     println!("Hello, world! 23301087");
-    sys_exit(0);
-}
-
-#[panic_handler]
-fn panic(_info: &PanicInfo) -> ! {
-    loop {}
+    println!(
+        ".text [{:#x}, {:#x})",
+        linker_sym_addr(stext),
+        linker_sym_addr(etext)
+    );
+    println!(
+        ".rodata [{:#x}, {:#x})",
+        linker_sym_addr(srodata),
+        linker_sym_addr(erodata)
+    );
+    println!(
+        ".data [{:#x}, {:#x})",
+        linker_sym_addr(sdata),
+        linker_sym_addr(edata)
+    );
+    println!(
+        "boot_stack [{:#x}, {:#x})",
+        linker_sym_addr(boot_stack),
+        linker_sym_addr(boot_stack_top)
+    );
+    println!(
+        ".bss [{:#x}, {:#x})",
+        linker_sym_addr(sbss),
+        linker_sym_addr(ebss)
+    );
+    panic!("Shutdown machine!");
 }
