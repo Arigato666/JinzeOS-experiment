@@ -27,7 +27,7 @@ fn clear_bss() {
 #[no_mangle]
 pub fn rust_main() -> ! {
     clear_bss();
-    println!("[Kernel] Hello, world!");
+    println!("[Kernel] Hello, world! 23301087");
     trap::init();
     batch::init();
     batch::run_next_app();
