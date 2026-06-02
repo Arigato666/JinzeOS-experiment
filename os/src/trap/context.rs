@@ -12,6 +12,8 @@ impl TrapContext {
     pub fn app_init_context(entry: usize, sp: usize) -> Self {
         let mut sstatus = sstatus::read();
         sstatus.set_spp(SPP::User);
+        // sret 回到 U 态后 SIE = SPIE，必须在用户态打开 S 级中断才能收到时钟中断
+        sstatus.set_spie(true);
         let mut cx = Self {
             x: [0; 32],
             sstatus,
