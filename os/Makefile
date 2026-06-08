@@ -16,9 +16,11 @@ $(KERNEL_BIN): kernel
 	@$(OBJCOPY) $(KERNEL_ELF) --strip-all -O binary $@
 
 kernel:
+	@make -C ../user build
 	@cargo build --release
 
 clean:
+	@make -C ../user clean
 	@cargo clean
 
 run: build
